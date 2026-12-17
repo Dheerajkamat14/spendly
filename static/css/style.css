@@ -576,6 +576,15 @@ a { color: inherit; text-decoration: none; }
     margin: 0.5rem 0 0 1.25rem;
 }
 
+.legal-card a {
+    color: var(--accent);
+}
+
+.legal-title em {
+    font-style: italic;
+    color: var(--accent);
+}
+
 @media (max-width: 600px) {
     .legal-section { padding: 2.5rem 1rem; }
     .legal-card { padding: 1.5rem; }
