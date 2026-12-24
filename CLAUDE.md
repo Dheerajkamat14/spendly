@@ -18,9 +18,11 @@ spendly/
 ├── static/
 │   ├── css/
 │   │   ├── style.css       # Global styles
+│   │   ├── profile.css     # Profile-page-only styles
 │   │   └── landing.css     # Landing-page-only styles
 │   └── js/
-│       └── main.js         # Vanilla JS only
+│       ├── main.js         # Vanilla JS only
+│       └── profile.js      # Draws the profile page icons
 └── requirements.txt
 ```
 
@@ -47,6 +49,7 @@ spendly/
 - **Flask only** — no FastAPI, no Django, no other web frameworks
 - **SQLite only** — no PostgreSQL, no SQLAlchemy ORM, no external DB
 - **Vanilla JS only** — no React, no jQuery, no npm packages
+- **One CDN exception** — Lucide icons (pinned, with an integrity hash), on the profile page only
 - **No new pip packages** — work within `requirements.txt` as-is unless explicitly told otherwise
 - Python 3.10+ assumed — f-strings and `match` statements are fine
 
@@ -94,9 +97,9 @@ pytest -s
 |---|---|
 | `GET /` | Implemented — renders `landing.html` |
 | `GET, POST /register` | Implemented — renders `register.html`; redirects to `/` when signed in |
-| `GET, POST /login` | Implemented — renders `login.html`, starts the session; redirects to `/` when signed in |
+| `GET, POST /login` | Implemented — renders `login.html`, starts the session and redirects to `/profile`; redirects to `/` when already signed in |
 | `GET /logout` | Implemented — clears the session, redirects to `/login` |
-| `GET /profile` | Stub — Step 4 |
+| `GET /profile` | Implemented — renders `profile.html` with hardcoded sample data; redirects to `/login` when signed out |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |

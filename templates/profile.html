@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% macro money(value) %}₹{{ "{:,.2f}".format(value) }}{% endmacro %}
+
+{% block content %}
+<div class="profile-page">
+
+    <section class="profile-card profile-user">
+        <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
+        <div class="profile-details">
+            <h1 class="profile-name">{{ user.name }}</h1>
+            <p class="profile-meta"><i data-lucide="mail" aria-hidden="true"></i>{{ user.email }}</p>
+            <p class="profile-meta"><i data-lucide="calendar" aria-hidden="true"></i>Member since {{ user.member_since }}</p>
+            <p class="profile-note">Sample data. Your own expenses will appear here soon.</p>
+        </div>
+    </section>
+
+    <section class="profile-stats" aria-label="Spending summary">
+        <div class="profile-card">
+            <span class="profile-stat-label"><i data-lucide="indian-rupee" aria-hidden="true"></i>Total spent</span>
+            <span class="profile-stat-value">{{ money(stats.total_spent) }}</span>
+        </div>
+        <div class="profile-card">
+            <span class="profile-stat-label"><i data-lucide="receipt" aria-hidden="true"></i>Transactions</span>
+            <span class="profile-stat-value">{{ stats.transaction_count }}</span>
+        </div>
+        <div class="profile-card">
+            <span class="profile-stat-label"><i data-lucide="tag" aria-hidden="true"></i>Top category</span>
+            <span class="profile-stat-value">{{ stats.top_category }}</span>
+        </div>
+    </section>
+
+    <div class="profile-grid">
+        <section class="profile-card">
+            <h2 class="profile-heading"><i data-lucide="receipt" aria-hidden="true"></i>Recent transactions</h2>
+            <div class="profile-table-wrap">
+                <table class="profile-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Category</th>
+                            <th scope="col" class="profile-amount">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for txn in transactions %}
+                        <tr>
+                            <td class="profile-date"><time datetime="{{ txn.date }}">{{ txn.date_label }}</time></td>
+                            <td class="profile-description">{{ txn.description }}</td>
+                            <td class="profile-category"><span class="category-badge category-{{ txn.category|lower }}">{{ txn.category }}</span></td>
+                            <td class="profile-amount">{{ money(txn.amount) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="profile-card">
+            <h2 class="profile-heading"><i data-lucide="chart-pie" aria-hidden="true"></i>Spending by category</h2>
+            <ul class="profile-categories">
+                {% for category in categories %}
+                <li class="category-{{ category.name|lower }}">
+                    <div class="profile-category-line">
+                        <span>{{ category.name }} <span class="profile-percent">{{ category.percent }}%</span></span>
+                        <span class="profile-amount">{{ money(category.amount) }}</span>
+                    </div>
+                    <progress class="category-bar" max="{{ stats.total_spent }}" value="{{ category.amount }}"
+                        aria-label="{{ category.name }}: {{ category.percent }}% of spending"></progress>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/lucide@1.96.0/dist/umd/lucide.min.js"
+    integrity="sha384-pCpzBAhbUvzob+JhWwO2IDuVvjbxosYZPe/7lSsOKZkaFA1ZrCfu4oSgZrj69AXt"
+    crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}
