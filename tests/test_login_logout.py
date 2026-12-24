@@ -31,7 +31,7 @@ def test_demo_login_redirects_and_sets_session(client):
     response = login(client)
 
     assert response.status_code == 302
-    assert response.headers["Location"] == "/"
+    assert response.headers["Location"] == "/profile"
     with client.session_transaction() as sess:
         assert set(sess.keys()) == {"user_id", "user_name"}
         assert sess["user_name"] == "Demo User"
