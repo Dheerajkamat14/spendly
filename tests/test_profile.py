@@ -1,4 +1,5 @@
 import re
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,8 +46,10 @@ def text_of(fragment):
 def test_user_card(client):
     card = text_of(between(profile_html(client), 'class="profile-card profile-user"', "</section>"))
 
-    for text in ("DU", "Demo User", "demo@spendly.com", "Member since December 2026",
-                 "Sample data."):
+    # created_at is filled by SQLite's datetime('now'), which is UTC.
+    joined = datetime.now(timezone.utc).strftime("%B %Y")
+
+    for text in ("DU", "Demo User", "demo@spendly.com", f"Member since {joined}"):
         assert text in card
 
 
@@ -63,8 +66,10 @@ def test_transaction_table(client):
     rows = [text_of(row) for row in re.findall(r"<tr>.*?</tr>", body, re.DOTALL)]
 
     assert len(rows) == 8
-    assert rows[0] == "21 Dec 2026 Dinner out Food ₹280.25"
-    assert rows[-1] == "02 Dec 2026 Groceries Food ₹450.00"
+    # The seed data is dated in the current month.
+    month = date.today().strftime("%b %Y")
+    assert rows[0] == f"21 {month} Dinner out Food ₹280.25"
+    assert rows[-1] == f"02 {month} Groceries Food ₹450.00"
 
 
 def test_category_breakdown(client):
@@ -82,24 +87,6 @@ def test_navbar_shows_user_and_logout(client):
 
     assert 'href="/profile" class="nav-user">Demo User</a>' in nav
     assert 'href="/logout"' in nav
-
-
-def test_sample_data_agrees_with_itself(client):
-    # Imported here so the client fixture has already redirected the database.
-    import app as spendly
-
-    stats = spendly.SAMPLE_STATS
-    transactions = spendly.SAMPLE_TRANSACTIONS
-    categories = spendly.SAMPLE_CATEGORIES
-
-    assert sum(t["amount"] for t in transactions) == stats["total_spent"]
-    assert len(transactions) == stats["transaction_count"]
-    for category in categories:
-        amounts = [t["amount"] for t in transactions if t["category"] == category["name"]]
-        assert sum(amounts) == category["amount"]
-        assert category["percent"] == round(100 * category["amount"] / stats["total_spent"])
-    assert sum(c["percent"] for c in categories) == 100
-    assert stats["top_category"] == max(categories, key=lambda c: c["amount"])["name"]
 
 
 def test_no_inline_styles_or_hex_colours(client):
