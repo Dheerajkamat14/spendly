@@ -4,6 +4,8 @@ from datetime import datetime
 
 from database.db import get_db
 
+RECENT_LIMIT = 10
+
 
 def get_user_by_id(user_id):
     conn = get_db()
@@ -24,14 +26,24 @@ def get_user_by_id(user_id):
     }
 
 
-# >>> SECTION 1: TRANSACTION HISTORY (subagent 1)
-def get_recent_transactions(user_id, limit=10):
+# >>> SECTION 1: TRANSACTION HISTORY
+def get_recent_transactions(
+    user_id, limit=RECENT_LIMIT, start_date=None, end_date=None
+):
     conn = get_db()
     try:
         rows = conn.execute(
             "SELECT date, description, category, amount FROM expenses "
-            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
+            "WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) AND (? IS NULL OR date <= ?) "
+            "ORDER BY date DESC, id DESC LIMIT ?",
+            # SQLite treats a negative LIMIT as no limit.
+            (
+                user_id,
+                start_date, start_date,
+                end_date, end_date,
+                -1 if limit is None else limit,
+            ),
         ).fetchall()
     finally:
         conn.close()
@@ -48,19 +60,21 @@ def get_recent_transactions(user_id, limit=10):
 # <<< SECTION 1
 
 
-# >>> SECTION 2: SUMMARY STATS (subagent 2)
-def get_summary_stats(user_id):
+# >>> SECTION 2: SUMMARY STATS
+def get_summary_stats(user_id, start_date=None, end_date=None):
     conn = get_db()
     try:
         totals = conn.execute(
             "SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*) AS count "
-            "FROM expenses WHERE user_id = ?",
-            (user_id,),
+            "FROM expenses WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) AND (? IS NULL OR date <= ?) ",
+            (user_id, start_date, start_date, end_date, end_date),
         ).fetchone()
         top = conn.execute(
             "SELECT category FROM expenses WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) AND (? IS NULL OR date <= ?) "
             "GROUP BY category ORDER BY SUM(amount) DESC, category ASC LIMIT 1",
-            (user_id,),
+            (user_id, start_date, start_date, end_date, end_date),
         ).fetchone()
     finally:
         conn.close()
@@ -73,15 +87,17 @@ def get_summary_stats(user_id):
 # <<< SECTION 2
 
 
-# >>> SECTION 3: CATEGORY BREAKDOWN (subagent 3)
-def get_category_breakdown(user_id):
+# >>> SECTION 3: CATEGORY BREAKDOWN
+def get_category_breakdown(user_id, start_date=None, end_date=None):
     conn = get_db()
     try:
         rows = conn.execute(
             "SELECT category, SUM(amount) AS total FROM expenses "
-            "WHERE user_id = ? GROUP BY category "
+            "WHERE user_id = ? "
+            "AND (? IS NULL OR date >= ?) AND (? IS NULL OR date <= ?) "
+            "GROUP BY category "
             "ORDER BY SUM(amount) DESC, category ASC",
-            (user_id,),
+            (user_id, start_date, start_date, end_date, end_date),
         ).fetchall()
     finally:
         conn.close()

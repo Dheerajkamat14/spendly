@@ -100,7 +100,7 @@ pytest -s
 | `GET, POST /register` | Implemented — renders `register.html`; redirects to `/` when signed in |
 | `GET, POST /login` | Implemented — renders `login.html`, starts the session and redirects to `/profile`; redirects to `/` when already signed in |
 | `GET /logout` | Implemented — clears the session, redirects to `/login` |
-| `GET /profile` | Implemented — renders `profile.html` with the user's data from the database; redirects to `/login` when signed out or the session's user no longer exists |
+| `GET /profile` | Implemented — renders `profile.html` with the user's data from the database, optionally filtered by `start_date` / `end_date` (`YYYY-MM-DD`); redirects to `/login` when signed out or the session's user no longer exists |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
