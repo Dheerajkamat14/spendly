@@ -1,12 +1,14 @@
+import calendar
 import os
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
 from database.queries import (
+    RECENT_LIMIT,
     get_category_breakdown,
     get_recent_transactions,
     get_summary_stats,
@@ -18,15 +20,24 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
 
 DUPLICATE_EMAIL_ERROR = "An account with this email already exists."
 INVALID_LOGIN_ERROR = "Invalid email or password."
+INVALID_DATE_ERROR = "Enter dates in YYYY-MM-DD format."
+DATE_ORDER_ERROR = "From date must be on or before To date."
+NO_DATE_ERROR = "Please select a date."
+ONE_DATE_ERROR = "Please select both From and To dates."
+PRESET_MONTHS = (("Last 3 Months", 3), ("Last 6 Months", 6))
 
 with app.app_context():
     init_db()
     seed_db()
 
 
-# >>> SECTION 1: TRANSACTION HISTORY (subagent 1)
-def _profile_transactions(user_id):
-    transactions = get_recent_transactions(user_id)
+# >>> SECTION 1: TRANSACTION HISTORY
+def _profile_transactions(user_id, start_date=None, end_date=None):
+    # A filtered view lists every match, so the rows agree with the count.
+    limit = None if start_date or end_date else RECENT_LIMIT
+    transactions = get_recent_transactions(
+        user_id, limit, start_date, end_date
+    )
     for transaction in transactions:
         parsed = datetime.strptime(transaction["date"], "%Y-%m-%d")
         transaction["date_label"] = parsed.strftime("%d %b %Y")
@@ -34,15 +45,15 @@ def _profile_transactions(user_id):
 # <<< SECTION 1
 
 
-# >>> SECTION 2: SUMMARY STATS (subagent 2)
-def _profile_stats(user_id):
-    return get_summary_stats(user_id)
+# >>> SECTION 2: SUMMARY STATS
+def _profile_stats(user_id, start_date=None, end_date=None):
+    return get_summary_stats(user_id, start_date, end_date)
 # <<< SECTION 2
 
 
-# >>> SECTION 3: CATEGORY BREAKDOWN (subagent 3)
-def _profile_categories(user_id):
-    return get_category_breakdown(user_id)
+# >>> SECTION 3: CATEGORY BREAKDOWN
+def _profile_categories(user_id, start_date=None, end_date=None):
+    return get_category_breakdown(user_id, start_date, end_date)
 # <<< SECTION 3
 
 
@@ -128,6 +139,75 @@ def _initials(name):
     return "".join(part[0] for part in name.split()[:2]).upper()
 
 
+def _parse_date_param(value):
+    """Return value as YYYY-MM-DD, None if empty. Raises ValueError if malformed."""
+    if not value:
+        return None
+    return datetime.strptime(value, "%Y-%m-%d").date().isoformat()
+
+
+def _parse_date_filter(args):
+    dates = {"start_date": None, "end_date": None}
+    error = None
+    for key in dates:
+        try:
+            dates[key] = _parse_date_param(args.get(key))
+        except ValueError:
+            error = INVALID_DATE_ERROR
+
+    submitted = "start_date" in args or "end_date" in args
+    filled = sum(1 for key in dates if args.get(key))
+    nothing_selected = submitted and filled == 0
+    if nothing_selected:
+        error = NO_DATE_ERROR
+    elif error is None and filled == 1:
+        error = ONE_DATE_ERROR
+
+    inputs = {key: value or "" for key, value in dates.items()}
+    start_date, end_date = dates["start_date"], dates["end_date"]
+    if error is None and start_date and end_date and start_date > end_date:
+        error = DATE_ORDER_ERROR
+    if error is not None:
+        start_date = end_date = None
+
+    return {
+        "start_date": start_date,
+        "end_date": end_date,
+        "inputs": inputs,
+        "error": error,
+        "is_filtered": bool(start_date or end_date),
+        "show_clear": submitted and not nothing_selected,
+    }
+
+
+def _months_before(day, months):
+    year, month = divmod(day.year * 12 + day.month - 1 - months, 12)
+    month += 1
+    # 31 May minus 3 months is the last day of February.
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+
+def _date_presets(start_date, end_date):
+    today = date.today()
+    unfiltered = not (start_date or end_date)
+    presets = [{"label": "All Time", "params": {}, "active": unfiltered}]
+    last_day = calendar.monthrange(today.year, today.month)[1]
+    ranges = [
+        ("Today", today, today),
+        ("This Month", today.replace(day=1), today.replace(day=last_day)),
+    ]
+    ranges += [
+        (label, _months_before(today, months), today)
+        for label, months in PRESET_MONTHS
+    ]
+    for label, first, last in ranges:
+        bounds = (first.isoformat(), last.isoformat())
+        params = {"start_date": bounds[0], "end_date": bounds[1]}
+        active = (start_date, end_date) == bounds
+        presets.append({"label": label, "params": params, "active": active})
+    return presets
+
+
 @app.route("/profile")
 def profile():
     user_id = session.get("user_id")
@@ -139,13 +219,17 @@ def profile():
         session.clear()
         return redirect(url_for("login"))
     user["initials"] = _initials(user["name"])
+    date_filter = _parse_date_filter(request.args)
+    bounds = (date_filter["start_date"], date_filter["end_date"])
 
     return render_template(
         "profile.html",
         user=user,
-        stats=_profile_stats(user_id),
-        transactions=_profile_transactions(user_id),
-        categories=_profile_categories(user_id),
+        date_filter=date_filter,
+        presets=_date_presets(*bounds),
+        stats=_profile_stats(user_id, *bounds),
+        transactions=_profile_transactions(user_id, *bounds),
+        categories=_profile_categories(user_id, *bounds),
     )
 
 

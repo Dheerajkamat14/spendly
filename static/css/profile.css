@@ -97,6 +97,55 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* Date filter                                                         */
+/* ------------------------------------------------------------------ */
+
+.profile-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.profile-presets {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: 0.5rem;
+}
+
+.profile-presets .is-active {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+}
+
+.profile-filter-field {
+    flex: 1 1 10rem;
+    min-width: 0;
+    max-width: 14rem;
+}
+
+.profile-filter-field label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+}
+
+.profile-filter-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.profile-filter-error {
+    flex-basis: 100%;
+    margin-bottom: 0;
+}
+
+.profile-empty { color: var(--ink-muted); }
+
+/* ------------------------------------------------------------------ */
 /* Transactions                                                        */
 /* ------------------------------------------------------------------ */
 
@@ -212,6 +261,10 @@
     .profile-stats { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .profile-user { align-items: flex-start; gap: 1rem; }
 
+    .profile-filter-field { flex-basis: 100%; max-width: none; }
+    /* An empty date input can collapse on iOS Safari */
+    .profile-filter-field input { min-height: 2.75rem; }
+
     /* Four columns don't fit on a phone, so each transaction takes two lines */
     .profile-table,
     .profile-table tbody { display: block; }
@@ -238,4 +291,5 @@
     .profile-table .profile-description { grid-area: description; overflow-wrap: anywhere; }
     .profile-table .profile-category { grid-area: category; text-align: right; }
     .profile-table .profile-amount { grid-area: amount; }
+    .profile-table .profile-empty { grid-column: 1 / -1; }
 }

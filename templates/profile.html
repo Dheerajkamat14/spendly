@@ -9,6 +9,8 @@
 {% macro money(value) %}₹{{ "{:,.2f}".format(value) }}{% endmacro %}
 
 {% block content %}
+{% set no_matches = date_filter.is_filtered and stats.transaction_count == 0 %}
+{% set empty_message = "No transactions in this period." %}
 <div class="profile-page">
 
     <section class="profile-card profile-user">
@@ -19,6 +21,35 @@
             <p class="profile-meta"><i data-lucide="calendar" aria-hidden="true"></i>Member since {{ user.member_since }}</p>
         </div>
     </section>
+
+    <form class="profile-card profile-filter" method="get" action="{{ url_for('profile') }}">
+        <nav class="profile-presets" aria-label="Quick date ranges">
+            {% for preset in presets %}
+            <a href="{{ url_for('profile', **preset.params) }}"
+                class="btn-ghost{% if preset.active %} is-active{% endif %}"
+                {% if preset.active %}aria-current="true"{% endif %}>{{ preset.label }}</a>
+            {% endfor %}
+        </nav>
+        <div class="profile-filter-field">
+            <label for="start_date">From</label>
+            <input type="date" id="start_date" name="start_date" class="form-input"
+                value="{{ date_filter.inputs.start_date }}">
+        </div>
+        <div class="profile-filter-field">
+            <label for="end_date">To</label>
+            <input type="date" id="end_date" name="end_date" class="form-input"
+                value="{{ date_filter.inputs.end_date }}">
+        </div>
+        <div class="profile-filter-actions">
+            <button type="submit" class="btn-primary">Apply</button>
+            {% if date_filter.show_clear %}
+            <a href="{{ url_for('profile') }}" class="btn-ghost">Clear</a>
+            {% endif %}
+        </div>
+        {% if date_filter.error %}
+        <p class="auth-error profile-filter-error" role="alert">{{ date_filter.error }}</p>
+        {% endif %}
+    </form>
 
     <section class="profile-stats" aria-label="Spending summary">
         <div class="profile-card">
@@ -37,7 +68,7 @@
 
     <div class="profile-grid">
         <section class="profile-card">
-            <h2 class="profile-heading"><i data-lucide="receipt" aria-hidden="true"></i>Recent transactions</h2>
+            <h2 class="profile-heading"><i data-lucide="receipt" aria-hidden="true"></i>{{ "Transactions" if date_filter.is_filtered else "Recent transactions" }}</h2>
             <div class="profile-table-wrap">
                 <table class="profile-table">
                     <thead>
@@ -57,6 +88,11 @@
                             <td class="profile-amount">{{ money(txn.amount) }}</td>
                         </tr>
                         {% endfor %}
+                        {% if no_matches %}
+                        <tr>
+                            <td colspan="4" class="profile-empty">{{ empty_message }}</td>
+                        </tr>
+                        {% endif %}
                     </tbody>
                 </table>
             </div>
@@ -64,6 +100,9 @@
 
         <section class="profile-card">
             <h2 class="profile-heading"><i data-lucide="chart-pie" aria-hidden="true"></i>Spending by category</h2>
+            {% if no_matches %}
+            <p class="profile-empty">{{ empty_message }}</p>
+            {% else %}
             <ul class="profile-categories">
                 {% for category in categories %}
                 <li class="category-{{ category.name|lower }}">
@@ -76,6 +115,7 @@
                 </li>
                 {% endfor %}
             </ul>
+            {% endif %}
         </section>
     </div>
 
