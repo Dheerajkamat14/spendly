@@ -17,7 +17,6 @@
             <h1 class="profile-name">{{ user.name }}</h1>
             <p class="profile-meta"><i data-lucide="mail" aria-hidden="true"></i>{{ user.email }}</p>
             <p class="profile-meta"><i data-lucide="calendar" aria-hidden="true"></i>Member since {{ user.member_since }}</p>
-            <p class="profile-note">Sample data. Your own expenses will appear here soon.</p>
         </div>
     </section>
 
@@ -69,11 +68,11 @@
                 {% for category in categories %}
                 <li class="category-{{ category.name|lower }}">
                     <div class="profile-category-line">
-                        <span>{{ category.name }} <span class="profile-percent">{{ category.percent }}%</span></span>
+                        <span>{{ category.name }} <span class="profile-percent">{{ category.pct }}%</span></span>
                         <span class="profile-amount">{{ money(category.amount) }}</span>
                     </div>
                     <progress class="category-bar" max="{{ stats.total_spent }}" value="{{ category.amount }}"
-                        aria-label="{{ category.name }}: {{ category.percent }}% of spending"></progress>
+                        aria-label="{{ category.name }}: {{ category.pct }}% of spending"></progress>
                 </li>
                 {% endfor %}
             </ul>

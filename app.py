@@ -1,10 +1,17 @@
 import os
 import sqlite3
+from datetime import datetime
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
+from database.queries import (
+    get_category_breakdown,
+    get_recent_transactions,
+    get_summary_stats,
+    get_user_by_id,
+)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
@@ -12,45 +19,31 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
 DUPLICATE_EMAIL_ERROR = "An account with this email already exists."
 INVALID_LOGIN_ERROR = "Invalid email or password."
 
-# Sample data for the profile page, until Step 5 reads it from the database.
-SAMPLE_USER = {
-    "name": "Demo User",
-    "initials": "DU",
-    "email": "demo@spendly.com",
-    "member_since": "December 2026",
-}
-SAMPLE_STATS = {"total_spent": 5951.50, "transaction_count": 8, "top_category": "Shopping"}
-SAMPLE_TRANSACTIONS = [
-    {"date": "2026-12-21", "date_label": "21 Dec 2026", "description": "Dinner out",
-     "category": "Food", "amount": 280.25},
-    {"date": "2026-12-18", "date_label": "18 Dec 2026", "description": "Gift",
-     "category": "Other", "amount": 150.00},
-    {"date": "2026-12-15", "date_label": "15 Dec 2026", "description": "New shoes",
-     "category": "Shopping", "amount": 2200.75},
-    {"date": "2026-12-12", "date_label": "12 Dec 2026", "description": "Movie night",
-     "category": "Entertainment", "amount": 350.00},
-    {"date": "2026-12-09", "date_label": "09 Dec 2026", "description": "Pharmacy",
-     "category": "Health", "amount": 600.00},
-    {"date": "2026-12-06", "date_label": "06 Dec 2026", "description": "Electricity bill",
-     "category": "Bills", "amount": 1800.00},
-    {"date": "2026-12-04", "date_label": "04 Dec 2026", "description": "Metro card recharge",
-     "category": "Transport", "amount": 120.50},
-    {"date": "2026-12-02", "date_label": "02 Dec 2026", "description": "Groceries",
-     "category": "Food", "amount": 450.00},
-]
-SAMPLE_CATEGORIES = [
-    {"name": "Shopping", "amount": 2200.75, "percent": 37},
-    {"name": "Bills", "amount": 1800.00, "percent": 30},
-    {"name": "Food", "amount": 730.25, "percent": 12},
-    {"name": "Health", "amount": 600.00, "percent": 10},
-    {"name": "Entertainment", "amount": 350.00, "percent": 6},
-    {"name": "Other", "amount": 150.00, "percent": 3},
-    {"name": "Transport", "amount": 120.50, "percent": 2},
-]
-
 with app.app_context():
     init_db()
     seed_db()
+
+
+# >>> SECTION 1: TRANSACTION HISTORY (subagent 1)
+def _profile_transactions(user_id):
+    transactions = get_recent_transactions(user_id)
+    for transaction in transactions:
+        parsed = datetime.strptime(transaction["date"], "%Y-%m-%d")
+        transaction["date_label"] = parsed.strftime("%d %b %Y")
+    return transactions
+# <<< SECTION 1
+
+
+# >>> SECTION 2: SUMMARY STATS (subagent 2)
+def _profile_stats(user_id):
+    return get_summary_stats(user_id)
+# <<< SECTION 2
+
+
+# >>> SECTION 3: CATEGORY BREAKDOWN (subagent 3)
+def _profile_categories(user_id):
+    return get_category_breakdown(user_id)
+# <<< SECTION 3
 
 
 # ------------------------------------------------------------------ #
@@ -131,17 +124,28 @@ def login():
     return redirect(url_for("profile"))
 
 
+def _initials(name):
+    return "".join(part[0] for part in name.split()[:2]).upper()
+
+
 @app.route("/profile")
 def profile():
-    if not session.get("user_id"):
+    user_id = session.get("user_id")
+    if not user_id:
         return redirect(url_for("login"))
+
+    user = get_user_by_id(user_id)
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+    user["initials"] = _initials(user["name"])
 
     return render_template(
         "profile.html",
-        user=SAMPLE_USER,
-        stats=SAMPLE_STATS,
-        transactions=SAMPLE_TRANSACTIONS,
-        categories=SAMPLE_CATEGORIES,
+        user=user,
+        stats=_profile_stats(user_id),
+        transactions=_profile_transactions(user_id),
+        categories=_profile_categories(user_id),
     )
 
 

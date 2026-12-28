@@ -78,12 +78,6 @@
     color: var(--ink-muted);
 }
 
-.profile-note {
-    margin-top: 0.5rem;
-    font-size: 0.8rem;
-    color: var(--ink-muted);
-}
-
 .profile-stat-value {
     display: block;
     margin-top: 0.5rem;
