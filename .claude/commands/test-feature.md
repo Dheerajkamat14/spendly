@@ -38,6 +38,11 @@ following context:
 Wait for spendly-test-writer to fully complete and 
 confirm the test file has been written before 
 proceeding to Step 2.
+  ## Testing rules
+    - One test file per feature: `tests/test_<feature_slug>.py`
+      (e.g. `tests/test_add_expense.py`, with no step number)
+    - Tests are written by `/test-feature`, not during implementation
+    - If the file already exists, extend it; never create a second one
 
 ---
 

@@ -38,6 +38,7 @@
 
 .profile-user {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 1.5rem;
 }
@@ -57,9 +58,14 @@
 }
 
 .profile-details {
+    flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
 }
+
+.profile-add { white-space: nowrap; }
+
+.profile-flash { margin-bottom: 0; }
 
 .profile-name {
     font-family: var(--font-display);
@@ -173,6 +179,9 @@
 
 .profile-table .profile-amount { text-align: right; }
 
+/* A long unbroken word must not stretch the table */
+.profile-description { overflow-wrap: anywhere; }
+
 .profile-date,
 .profile-amount {
     white-space: nowrap;
@@ -260,6 +269,7 @@
     .profile-page { padding: 1rem 1rem 3rem; }
     .profile-stats { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .profile-user { align-items: flex-start; gap: 1rem; }
+    .profile-add { flex-basis: 100%; text-align: center; }
 
     .profile-filter-field { flex-basis: 100%; max-width: none; }
     /* An empty date input can collapse on iOS Safari */
@@ -288,7 +298,7 @@
     }
 
     .profile-table .profile-date { grid-area: date; color: var(--ink-muted); }
-    .profile-table .profile-description { grid-area: description; overflow-wrap: anywhere; }
+    .profile-table .profile-description { grid-area: description; }
     .profile-table .profile-category { grid-area: category; text-align: right; }
     .profile-table .profile-amount { grid-area: amount; }
     .profile-table .profile-empty { grid-column: 1 / -1; }
