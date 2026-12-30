@@ -75,7 +75,7 @@ python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
-# Run dev server (port 5001)
+# Run dev server (port 5001); set FLASK_DEBUG=1 for the debugger and auto-reload
 python app.py
 
 # Run all tests
@@ -103,7 +103,7 @@ pytest -s
 | `GET /logout` | Implemented — clears the session, redirects to `/login` |
 | `GET /profile` | Implemented — renders `profile.html` with the user's data from the database, optionally filtered by `start_date` / `end_date` (`YYYY-MM-DD`); redirects to `/login` when signed out or the session's user no longer exists |
 | `GET /analytics` | Implemented — renders the "Coming Soon" `analytics.html`; redirects to `/login` when signed out or the session's user no longer exists |
-| `GET /expenses/add` | Stub — Step 7 |
+| `GET, POST /expenses/add` | Implemented — renders `add_expense.html`, saves the expense and redirects to `/profile`; rejects future dates; redirects to `/login` when signed out or the session's user no longer exists |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
 
