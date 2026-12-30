@@ -1,0 +1,116 @@
+/* Coming Soon page. Values are taken from the Figma design. */
+
+.analytics-page {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 60px - 100px);
+    padding: 19px 14px 28px;
+    background: #f8f8f8;
+    font-family: Arial, sans-serif;
+}
+
+.analytics-backdrop {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 26px 12px;
+    background: linear-gradient(150deg, #ececec 0%, #f7f7f7 36%, #f7f7f7 55%, #e2e2e2 100%);
+}
+
+.analytics-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 416px;
+    padding: 32px 20px;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: #fefefe;
+    text-align: center;
+    box-shadow: 0 13px 24px #0000000d, 0 4px 7px #0000000d;
+}
+
+/* Soft shading in the top-right and bottom-left corners */
+.analytics-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 100% 0%, #eeeeee 0, transparent 68px),
+        radial-gradient(circle at 0% 100%, #eeeeee 0, transparent 68px);
+}
+
+.analytics-clock {
+    display: grid;
+    place-items: center;
+    width: 78px;
+    height: 78px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #2d423d, #19302b);
+    color: #f1faf6;
+    box-shadow: 0 6px 13px #192c292e, inset 0 1px 2px #ffffff26;
+}
+
+.analytics-badge {
+    margin-top: 26px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: linear-gradient(145deg, #304640, #39544e);
+    color: #f5faf8;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 0.105em;
+    box-shadow: 0 3px 4px #19302b29;
+}
+
+.analytics-title {
+    margin-top: 18px;
+    color: #2b3835;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 29px;
+    letter-spacing: -0.035em;
+}
+
+.analytics-text {
+    max-width: 310px;
+    margin-top: 12px;
+    color: #393d40;
+    font-size: 14px;
+    line-height: 21px;
+}
+
+.analytics-dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 26px;
+}
+
+.analytics-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.analytics-dots span:nth-child(1) { background: #838e8b; }
+.analytics-dots span:nth-child(2) { background: #969e9b; }
+.analytics-dots span:nth-child(3) { background: #a4aba8; }
+
+.analytics-note {
+    margin-top: 12px;
+    color: #757d7a;
+    font-size: 11px;
+    line-height: 15px;
+}
+
+@media (min-width: 640px) {
+    .analytics-page { padding-bottom: 60px; }
+    .analytics-card { padding-left: 32px; padding-right: 32px; }
+}

@@ -20,7 +20,8 @@ spendly/
 │   ├── css/
 │   │   ├── style.css       # Global styles
 │   │   ├── profile.css     # Profile-page-only styles
-│   │   └── landing.css     # Landing-page-only styles
+│   │   ├── landing.css     # Landing-page-only styles
+│   │   └── analytics.css   # Analytics-page-only styles
 │   └── js/
 │       ├── main.js         # Vanilla JS only
 │       └── profile.js      # Draws the profile page icons
@@ -101,6 +102,7 @@ pytest -s
 | `GET, POST /login` | Implemented — renders `login.html`, starts the session and redirects to `/profile`; redirects to `/` when already signed in |
 | `GET /logout` | Implemented — clears the session, redirects to `/login` |
 | `GET /profile` | Implemented — renders `profile.html` with the user's data from the database, optionally filtered by `start_date` / `end_date` (`YYYY-MM-DD`); redirects to `/login` when signed out or the session's user no longer exists |
+| `GET /analytics` | Implemented — renders the "Coming Soon" `analytics.html`; redirects to `/login` when signed out or the session's user no longer exists |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |

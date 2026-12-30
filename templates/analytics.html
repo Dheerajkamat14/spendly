@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Advanced Analytics — Coming Soon · Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="analytics-page">
+    <div class="analytics-backdrop">
+        <section class="analytics-card" aria-labelledby="analytics-title">
+            <div class="analytics-clock" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor"
+                    stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="18" r="14.5" />
+                    <path d="M18 11.5V18l5 4.5" />
+                </svg>
+            </div>
+            <span class="analytics-badge">COMING SOON</span>
+            <h1 class="analytics-title" id="analytics-title">Advanced Analytics</h1>
+            <p class="analytics-text">We're working on powerful insights and visualizations to help you understand your spending patterns better.</p>
+            <div class="analytics-dots" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <p class="analytics-note">We're crafting something special</p>
+        </section>
+    </div>
+</div>
+{% endblock %}
